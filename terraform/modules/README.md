@@ -12,14 +12,13 @@ Before running the script, ensure that the following are installed and configure
 
 1. **Google Cloud SDK (`gcloud`)**:
     - Install [Google Cloud CLI (gcloud)](https://cloud.google.com/sdk/docs/install) if you haven't already.
-    - Authenticate with your GCP account using:
+    - Authenticate with your account using the sign-in flow for the target universe. For the standard universe, run:
       ```bash
-      gcloud auth login
       gcloud auth application-default login
       ```
-    - Set the active project:
+      For a non-standard universe, use its supported sign-in flow and login configuration, for example:
       ```bash
-      gcloud config set project YOUR_PROJECT_ID
+      gcloud auth application-default login --login-config=PATH_TO_LOGIN_CONFIG
       ```
 
 ## Module variables
@@ -31,6 +30,7 @@ Before running the script, ensure that the following are installed and configure
 - `roles` (list(string), optional, default: ["roles/viewer", "roles/browser", "roles/serviceusage.serviceUsageConsumer"]). List of roles that will be added to projects in `project_id`, `additional_project_ids` and folders in `folder_ids`.
 - `custom_pool_name` (string, optional, default: ""): Custom name for the Workload Identity Pool. If not provided, a default name will be generated based on the realm name.
 - `custom_provider_name` (string, optional, default: ""): Custom name for the Workload Identity Provider. If not provided, a default name will be generated based on the realm name. 
+- `universe_domain` (string, optional, default: `"googleapis.com"`): API universe domain of the target universe. For a non-standard universe, set the Google provider's `universe_domain` configuration argument to the same value as this module input.
 
 ## Outputs
 

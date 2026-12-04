@@ -3,32 +3,32 @@ locals {
   pool_id      = length(var.custom_pool_name) > 0 ? var.custom_pool_name : "splunk-identity-pool-${var.realm_name}"
   provider_id  = length(var.custom_provider_name) > 0 ? var.custom_provider_name : "splunk-provider-${var.realm_name}"
   credentials_config = local.is_aws_realm ? jsonencode({
-    "universe_domain": "googleapis.com",
+    "universe_domain": "${var.universe_domain}",
     "type": "external_account",
     "audience": "//iam.googleapis.com/projects/${data.google_project.selected.number}/locations/global/workloadIdentityPools/${google_iam_workload_identity_pool.identity_pool
 .workload_identity_pool_id}/providers/${google_iam_workload_identity_pool_provider.aws_provider[0].workload_identity_pool_provider_id}",
     "subject_token_type": "urn:ietf:params:aws:token-type:aws4_request",
-    "token_url": "https://sts.googleapis.com/v1/token",
+    "token_url": "https://sts.${var.universe_domain}/v1/token",
     "credential_source": {
       "environment_id": "aws1",
       "region_url": "http://169.254.169.254/latest/meta-data/placement/availability-zone",
       "url": "http://169.254.169.254/latest/meta-data/iam/security-credentials",
       "regional_cred_verification_url": "https://sts.{region}.amazonaws.com?Action=GetCallerIdentity&Version=2011-06-15"
     },
-    "token_info_url": "https://sts.googleapis.com/v1/introspect"
+    "token_info_url": "https://sts.${var.universe_domain}/v1/introspect"
   }) : jsonencode({
-    "universe_domain": "googleapis.com",
+    "universe_domain": "${var.universe_domain}",
     "type": "external_account",
     "audience": "//iam.googleapis.com/projects/${data.google_project.selected.number}/locations/global/workloadIdentityPools/${google_iam_workload_identity_pool.identity_pool.workload_identity_pool_id}/providers/${google_iam_workload_identity_pool_provider.gcp_provider[0].workload_identity_pool_provider_id}",
     "subject_token_type": "urn:ietf:params:oauth:token-type:jwt",
-    "token_url": "https://sts.googleapis.com/v1/token",
+    "token_url": "https://sts.${var.universe_domain}/v1/token",
     "credential_source": {
       "url": "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/identity?audience=//iam.googleapis.com/projects/${data.google_project.selected.number}/locations/global/workloadIdentityPools/${google_iam_workload_identity_pool.identity_pool.workload_identity_pool_id}/providers/${google_iam_workload_identity_pool_provider.gcp_provider[0].workload_identity_pool_provider_id}",
       "headers": {
         "Metadata-Flavor": "Google"
       }
     },
-    "token_info_url": "https://sts.googleapis.com/v1/introspect"
+    "token_info_url": "https://sts.${var.universe_domain}/v1/introspect"
   })
 }
 
