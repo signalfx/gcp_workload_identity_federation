@@ -19,9 +19,17 @@ Before running the script, ensure that the following are installed and configure
 
 1. **Google Cloud SDK (`gcloud`)**:
     - Install [Google Cloud CLI (gcloud)](https://cloud.google.com/sdk/docs/install) if you haven't already.
-    - Authenticate with your GCP account using:
+    - Authenticate with your account using the sign-in flow for the target universe. For the standard universe, run:
       ```bash
       gcloud auth login
+      ```
+      For a non-standard universe, use its supported sign-in flow and login configuration, for example:
+      ```bash
+      gcloud auth login --login-config=PATH_TO_LOGIN_CONFIG
+      ```
+    - When targeting a non-standard universe, set gcloud's API universe domain:
+      ```bash
+      gcloud config set core/universe_domain API_UNIVERSE_DOMAIN
       ```
     - Set the active project:
       ```bash

@@ -44,6 +44,12 @@ variable "custom_realms_config_path" {
   default     = ""
 }
 
+variable "universe_domain" {
+  description = "Target GCP universe domain."
+  type        = string
+  default     = "googleapis.com"
+}
+
 data "google_project" "selected" {
   project_id = var.project_id
 }

@@ -11,14 +11,13 @@ Before running, ensure the following:
 
 1. **Google Cloud SDK (`gcloud`)**:
     - Install [Google Cloud CLI (gcloud)](https://cloud.google.com/sdk/docs/install) if you haven't already.
-    - Authenticate with your GCP account using:
+    - Authenticate with your account using the sign-in flow for the target universe. For the standard universe, run:
       ```bash
-      gcloud auth login
       gcloud auth application-default login
       ```
-    - Set the active project:
+      For a non-standard universe, use its supported sign-in flow and login configuration, for example:
       ```bash
-      gcloud config set project YOUR_PROJECT_ID
+      gcloud auth application-default login --login-config=PATH_TO_LOGIN_CONFIG
       ```
 
 ## Using the workload-identity-pool Module
