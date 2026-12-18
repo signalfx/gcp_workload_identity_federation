@@ -29,7 +29,7 @@ variable "additional_project_ids" {
 variable "roles" {
   description = "Role which will be granted."
   type        = set(string)
-  default     = ["roles/viewer", "roles/serviceusage.serviceUsageConsumer"]
+  default     = ["roles/reader", "roles/serviceusage.serviceUsageConsumer"]
 }
 
 variable "sa_email" {

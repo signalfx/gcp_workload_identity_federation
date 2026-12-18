@@ -1,9 +1,11 @@
 # Workload Identity Federation Setup Script
 
-This Python script automates the setup of **Google Cloud Workload Identity Federation** for Splunk integrations. It uses `gcloud` commands in the shell to create and configure resources, including:
-- Workload Identity Pools
-- Identity Providers
-- IAM Policy Bindings
+This Python script configures **Google Cloud Workload Identity Federation** for a Splunk Observability Cloud GCP integration using `gcloud`.
+
+- It creates a workload identity pool and an AWS or OpenID Connect (OIDC) provider, depending on the Splunk realm.
+- It grants the selected IAM roles to the federated identity on the primary project and any specified additional projects or folders.
+
+The script writes the credential configuration to a file for use when setting up the Splunk Observability Cloud GCP integration.
 
 ## Features
 - Supports setting up on GCP or AWS Splunk realms
@@ -45,30 +47,36 @@ Before running the script, ensure that the following are installed and configure
 
 
 ## Running the Script
-You can run the script with the following arguments:
+```text
+python setup_wif.py PROJECT_ID REALM_NAME [OPTIONS]
+```
 
-Required Arguments:
+Required arguments:
 
-- `project_id`: The GCP project ID for which access will be granted.
-- `realm_name`: [The Splunk Observability realm](https://docs.splunk.com/observability/en/admin/references/organizations.html) to configure. It can be found at: User Profile -> Organizations.
+- `PROJECT_ID`: GCP project ID where the workload identity pool and provider will be created. IAM roles are also granted on this project.
+- `REALM_NAME`: Splunk Observability realm to configure. Find it under **My Profile > Organizations**.
 
-Optional Arguments:
+Optional arguments:
 
-- `--output_file_path`: Path to save the credentials file. Default is gcp_wif_config.json.
-- `--project_number`: GCP project number (will be automatically fetched if not provided).
-- `--additional_project_id`: Additional project ID for which access will be granted. You can provide multiple projects by repeating `--additional_project_id`.
-- `--folder_id`: Folder ID for which access will be granted. Use for auto synchronization of projects in the folder. You can provide multiple folders by repeating `--folder_id`.
-- `--include_multiproject_roles`: Include roles enabling automatic synchronization of projects that have necessary permissions. Those roles are `roles/browser` and `roles/serviceusage.serviceUsageConsumer`.
-- `--ignore_existing`: In case of already existing resources, continue without ask (default is false).
-- `--gcp_role`: Specify role which will be granted. You can provide multiple roles by repeating `--gcp_role`. Default is `roles/viewer`.
-- `--pool_name`: Custom workload identity pool name (default is splunk-identity-pool).
-- `--provider_name`: Custom workload identity provider name (default is splunk-provider).
-- `--dry_run`: Just print what commands will be executed.
+- `--project_number PROJECT_NUMBER`: Numeric project number for `PROJECT_ID`. If omitted, the script retrieves it with `gcloud`.
+- `--output_file OUTPUT_FILE`: Path for the generated credential configuration file (default: `gcp_wif_config.json`).
+- `--additional_project_id PROJECT_ID`: Additional GCP project where the selected IAM roles will be granted. Repeat the option to add multiple projects.
+- `--folder_id FOLDER_ID`: Numeric GCP folder ID where the selected IAM roles will be granted. Repeat the option to add multiple folders.
+- `--gcp_role ROLE`: IAM role to grant on each configured project and folder. Repeat to grant multiple roles. Defaults to `roles/reader`. When supplied, this takes precedence over `--include_multiproject_roles`.
+- `--include_multiproject_roles`: Add `roles/browser` and `roles/serviceusage.serviceUsageConsumer` to the default `roles/reader` set for every configured project and folder. Has no effect when `--gcp_role` is supplied.
+- `--pool_name NAME`: Workload identity pool name (default: `splunk-identity-pool`).
+- `--provider_name NAME`: Workload identity provider name (default: `splunk-provider`).
+- `--ignore_existing`: Continue without prompting when the workload identity pool or provider already exists. The initial setup confirmation can still be shown.
+- `--no_interactive`: Skip confirmation prompts, including prompts to continue when a resource already exists.
+- `--dry_run`: Print the setup commands without executing them or writing a credential file. If `--project_number` is omitted, the script still uses `gcloud` to look up the project number.
 
 Example:
 
 ```bash
-python setup_wif.py --ignore_existing enigma-123 us1 
+python setup_wif.py enigma-123 us1 \
+  --additional_project_id project-two \
+  --additional_project_id project-three \
+  --ignore_existing
 ```
 
 ## Modifying config to API request

@@ -1,14 +1,15 @@
-# WIF Terraform Module
+# Workload Identity Federation Terraform Module
 
-This Terraform module automates the setup of **Google Cloud Workload Identity Federation** for Splunk Observability GCP integrations. It manages:
-- Workload Identity Pools
-- Identity Providers
-- IAM Policy Bindings
-- Generate WIF configuration file
+This Terraform module configures **Google Cloud Workload Identity Federation** for a Splunk Observability Cloud GCP integration.
+
+- It creates a workload identity pool and an AWS or OpenID Connect (OIDC) provider, depending on the Splunk realm.
+- It grants the selected IAM roles to the federated identity on the primary project and any specified additional projects or folders.
+
+The `credentials_config` output contains the credential configuration as a JSON string for use when setting up the Splunk Observability Cloud GCP integration.
 
 ## Prerequisites
 
-Before running the script, ensure that the following are installed and configured:
+Before using the module, install and configure the following:
 
 1. **Google Cloud SDK (`gcloud`)**:
     - Install [Google Cloud CLI (gcloud)](https://cloud.google.com/sdk/docs/install) if you haven't already.
@@ -23,18 +24,19 @@ Before running the script, ensure that the following are installed and configure
 
 ## Module variables
 
-- `project_id` (string, required): The GCP project ID.
-- `realm_name` (string, required):  [The Splunk Observability realm](https://docs.splunk.com/observability/en/admin/references/organizations.html) to configure. It can be found at: User Profile -> Organizations.
-- `additional_project_ids` (list(string), optional, default: []): A list of additional project IDs for which access will be granted (IAM bindings will be added). Use this if you want to explicitly grant permissions to each projects. For automatic project synchronization, use `folder_ids`.
-- `folder_ids` (list(string), optional, default: []): A list of folder IDs for which access will be granted (IAM bindings will be added).
-- `roles` (list(string), optional, default: ["roles/viewer", "roles/browser", "roles/serviceusage.serviceUsageConsumer"]). List of roles that will be added to projects in `project_id`, `additional_project_ids` and folders in `folder_ids`.
-- `custom_pool_name` (string, optional, default: ""): Custom name for the Workload Identity Pool. If not provided, a default name will be generated based on the realm name.
-- `custom_provider_name` (string, optional, default: ""): Custom name for the Workload Identity Provider. If not provided, a default name will be generated based on the realm name. 
-- `universe_domain` (string, optional, default: `"googleapis.com"`): API universe domain of the target universe. For a non-standard universe, set the Google provider's `universe_domain` configuration argument to the same value as this module input.
+- `project_id` (string, required): GCP project ID where the workload identity pool and provider will be created. The selected roles are also granted on this project.
+- `realm_name` (string, required): Splunk Observability realm to configure. Find it under **My Profile > Organizations**.
+- `additional_project_ids` (list(string), optional, default: `[]`): Additional project IDs where the selected roles will be granted. Use this to grant access to specific projects; use `folder_ids` to grant roles on folders.
+- `folder_ids` (list(string), optional, default: `[]`): Folder IDs where the selected roles will be granted.
+- `roles` (list(string), optional, default: `["roles/reader", "roles/browser", "roles/serviceusage.serviceUsageConsumer"]`): IAM roles granted on `project_id`, each project in `additional_project_ids`, and each folder in `folder_ids`.
+- `custom_pool_name` (string, optional, default: `""`): Custom workload identity pool name. If empty, defaults to `splunk-identity-pool-<realm_name>`.
+- `custom_provider_name` (string, optional, default: `""`): Custom workload identity provider name. If empty, defaults to `splunk-provider-<realm_name>`.
+- `custom_realms_config_path` (string, optional, default: `""`): Path to a custom realms JSON file. If empty, the module uses its bundled `realms.json`.
+- `universe_domain` (string, optional, default: `"googleapis.com"`): API universe domain for the target universe. For a non-standard universe, configure the Google provider's `universe_domain` to the same value.
 
 ## Outputs
 
-`credentials_config`: Content of the generated config for Workload Identity Federation. It can be used to set up the integration
+`credentials_config`: Generated Workload Identity Federation credential configuration as a JSON string. Use it to configure the Splunk Observability integration.
 
 ## Notes
 
