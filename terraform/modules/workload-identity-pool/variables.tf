@@ -35,7 +35,7 @@ variable "realm_name" {
 variable "roles" {
   description = "Role which will be granted."
   type        = list(string)
-  default     = ["roles/viewer", "roles/browser", "roles/serviceusage.serviceUsageConsumer"]
+  default     = ["roles/reader", "roles/browser", "roles/serviceusage.serviceUsageConsumer"]
 }
 
 variable "custom_realms_config_path" {
