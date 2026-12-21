@@ -212,7 +212,13 @@ class CustomArgumentParser(argparse.ArgumentParser):
 
 # Main function to handle the WIF setup for AWS
 def main(args=None, realms_config=REALMS_JSON):
-    parser = CustomArgumentParser(realms_config, description="Setup GCP WIF for Splunk Observability integrations and generate a config file")
+    parser = CustomArgumentParser(
+        realms_config,
+        description=(
+            "Configure Google Cloud Workload Identity Federation for Splunk Observability Cloud, "
+            "add IAM policy bindings, and write a credential configuration file."
+        ),
+    )
     parser.add_argument("project_id", help="GCP project ID where the workload identity pool and provider will be created. Roles are also granted here.")
     parser.add_argument("realm_name", help="Splunk Observability realm to configure. Find the realm name under My Profile > Organizations.")
     parser.add_argument("--project_number", help="Numeric project number for project_id provided above. If omitted, the script retrieves it with gcloud.")

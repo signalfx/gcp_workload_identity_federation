@@ -3,7 +3,7 @@
 This Python script configures **Google Cloud Workload Identity Federation** for a Splunk Observability Cloud GCP integration using `gcloud`.
 
 - It creates a workload identity pool and an AWS or OpenID Connect (OIDC) provider, depending on the Splunk realm.
-- It grants the selected IAM roles to the federated identity on the primary project and any specified additional projects or folders.
+- It adds IAM policy bindings that grant the selected roles to the federated principal or principal set on the primary project and any specified additional projects or folders.
 
 The script writes the credential configuration to a file for use when setting up the Splunk Observability Cloud GCP integration.
 
