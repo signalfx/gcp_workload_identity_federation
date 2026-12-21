@@ -212,25 +212,33 @@ class CustomArgumentParser(argparse.ArgumentParser):
 
 # Main function to handle the WIF setup for AWS
 def main(args=None, realms_config=REALMS_JSON):
-    parser = CustomArgumentParser(realms_config, description="Setup GCP WIF for Splunk Observability integrations and generate a config file")
-    parser.add_argument("project_id", help="GCP project ID for which WIF will be configured and assigned permissions")
-    parser.add_argument("realm_name", help="Name of your Splunk Observability realm. It can be found at: User Profile -> Organizations")
-    parser.add_argument("--project_number", help="Numeric GCP project number (optional, fetched if not provided)")
-    parser.add_argument("--output_file", help="Output file path for the credential config (default: gcp_wif_config.json)",
+    parser = CustomArgumentParser(
+        realms_config,
+        description=(
+            "Configure Google Cloud Workload Identity Federation for Splunk Observability Cloud, "
+            "add IAM policy bindings, and write a credential configuration file."
+        ),
+    )
+    parser.add_argument("project_id", help="GCP project ID where the workload identity pool and provider will be created. Roles are also granted here.")
+    parser.add_argument("realm_name", help="Splunk Observability realm to configure. Find the realm name under My Profile > Organizations.")
+    parser.add_argument("--project_number", help="Numeric project number for project_id provided above. If omitted, the script retrieves it with gcloud.")
+    parser.add_argument("--output_file", help="Path where the generated workload identity credential configuration is written (default: %(default)s).",
                         default="gcp_wif_config.json")
     parser.add_argument("--additional_project_id", action='append', default=None,
-                        help="Optional list of additional project IDs for which access will be granted. You can provide multiple projects by repeating --additional_project_id")
+                        help="Additional GCP project where the selected IAM roles will be granted. Repeat this option to add multiple projects.")
     parser.add_argument("--folder_id", action='append', default=None,
-                        help="Optional list of folders to which the script will bound roles. You can provide multiple folders by repeating --folder_id")
-    parser.add_argument("--ignore_existing", action="store_true", help="In case of already existing resources, continue without ask")
+                        help="GCP folder ID where the selected IAM roles will be granted. Repeat this option to add multiple folders.")
+    parser.add_argument("--ignore_existing", action="store_true",
+                        help="Continue without prompting when a workload identity pool or provider already exists.")
     parser.add_argument("--gcp_role", default=None, action='append',
-                        help="Specify role which will be granted. You can provide multiple roles by repeating --gcp_role. By default it uses 'roles/viewer'. When --gcp_role is specified the --include_multiproject_roles option is ignored.")
+                        help="IAM role to grant on the target project(s) and folder(s). Repeat to grant multiple roles. Defaults to roles/reader; when set, this option takes precedence over --include_multiproject_roles.")
     parser.add_argument("--include_multiproject_roles",
-                        help="Include also recommended roles for multi-project setup: 'roles/browser' and 'roles/serviceusage.serviceUsageConsumer' on top of 'roles/viewer'. Roles specified with --gcp_role will be ignored.", action="store_true")
-    parser.add_argument("--pool_name", help="Custom workload identity pool name", default="splunk-identity-pool")
-    parser.add_argument("--provider_name", help="Custom workload identity provider name", default="splunk-provider")
-    parser.add_argument("--dry_run", help="Just print what commands will be executed", action="store_true")
-    parser.add_argument("--no_interactive", action="store_true")
+                        help="Add roles/browser and roles/serviceusage.serviceUsageConsumer to the default roles/reader set for every configured project and folder. Has no effect when --gcp_role is supplied.", action="store_true")
+    parser.add_argument("--pool_name", help="Name for the workload identity pool (default: %(default)s).", default="splunk-identity-pool")
+    parser.add_argument("--provider_name", help="Name for the workload identity provider (default: %(default)s).", default="splunk-provider")
+    parser.add_argument("--dry_run", help="Print the gcloud commands without executing them or writing a credential file.", action="store_true")
+    parser.add_argument("--no_interactive", action="store_true",
+                        help="Skip confirmation prompts, including prompts to continue when a resource already exists.")
 
     project_ids = []
     args = parser.parse_args(args)
@@ -245,7 +253,7 @@ def main(args=None, realms_config=REALMS_JSON):
     if args.gcp_role:
         roles = args.gcp_role
     else:
-        roles = ["roles/viewer"]
+        roles = ["roles/reader"]
         if args.include_multiproject_roles:
             roles += ['roles/browser', 'roles/serviceusage.serviceUsageConsumer']
 
